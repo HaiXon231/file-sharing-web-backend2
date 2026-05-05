@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/dath-251-thuanle/file-sharing-web-backend2/internal/domain"
 	"github.com/dath-251-thuanle/file-sharing-web-backend2/internal/infrastructure/jwt"
@@ -106,26 +107,16 @@ func (as *authService) LoginTOTP(cid, totpCode string) (*domain.User, string, *u
 		return nil, "", utils.ResponseMsg(utils.ErrCodeUnauthorized, "Invalid or expired TOTP code")
 	}
 
-	// Parse UUID & check expiration
-	CID, err := uuid.Parse(cid)
-	if err != nil {
-		return nil, "", utils.ResponseMsg(utils.ErrCodeUnauthorized, "Invalid CID format")
-	}
-
-	ts := CID.Time()
-	now, _, err := uuid.GetTime()
-	if err != nil {
-		return nil, "", utils.ResponseMsg(utils.ErrCodeUnauthorized, "Failed to get current time")
+	// Check TTL using created_at (5 minutes = 300 seconds)
+	now := time.Now().UTC()
+	age := now.Sub(sess.CreatedAt)
+	if age > 5*time.Minute {
+		return nil, "", utils.ResponseMsg(utils.ErrCodeUnauthorized, "CID has expired")
 	}
 
 	// Always delete timestamp first
 	if err := as.userRepo.DeleteTimestamp(user.Id); err != nil {
 		return nil, "", utils.ResponseMsg(utils.ErrCodeUnauthorized, "Delete timestamp failed")
-	}
-
-	// Check expiration (5 minutes)
-	if int64(now-ts) > 300*10_000_000 {
-		return nil, "", utils.ResponseMsg(utils.ErrCodeUnauthorized, "CID has expired")
 	}
 
 	// Generate access token
@@ -137,7 +128,6 @@ func (as *authService) LoginTOTP(cid, totpCode string) (*domain.User, string, *u
 
 	return user, accessToken, nil
 }
-
 
 func (as *authService) Logout(ctx *gin.Context) *utils.ReturnStatus {
 	authHeader := ctx.GetHeader("Authorization")

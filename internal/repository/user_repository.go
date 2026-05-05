@@ -39,8 +39,8 @@ func (ur *SQLUserRepository) FindByEmail(email string, user *domain.User) *utils
 }
 
 func (ur *SQLUserRepository) FindByCId(cid string, user *domain.UsersLoginSession) *utils.ReturnStatus {
-	row := ur.db.QueryRow("SELECT * FROM usersloginsession WHERE cid = $1", cid)
-	err := row.Scan(&user.Id, &user.Cid)
+	row := ur.db.QueryRow("SELECT id, cid, created_at FROM usersloginsession WHERE cid = $1", cid)
+	err := row.Scan(&user.Id, &user.Cid, &user.CreatedAt)
 	if err != nil {
 		return utils.ErrIfExists(utils.ErrCodeInternal, err)
 	}
@@ -50,10 +50,10 @@ func (ur *SQLUserRepository) FindByCId(cid string, user *domain.UsersLoginSessio
 
 func (ur *SQLUserRepository) AddTimestamp(id string, cid string) *utils.ReturnStatus {
 	_, err := ur.db.Exec(`
-		INSERT INTO usersLoginSession (id, cid)
-		VALUES ($1, $2)
+		INSERT INTO usersLoginSession (id, cid, created_at)
+		VALUES ($1, $2, now())
 		ON CONFLICT (id) DO UPDATE 
-		SET cid = EXCLUDED.cid
+		SET cid = EXCLUDED.cid, created_at = now()
 	`, id, cid)
 
 	return utils.ErrIfExists(utils.ErrCodeDatabaseError, err)

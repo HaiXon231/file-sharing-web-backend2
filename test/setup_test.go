@@ -51,9 +51,9 @@ func TestMain(m *testing.M) {
 
 func setupEnv() {
 	if os.Getenv("DATABASE_URL") == "" {
-		//FOR LOCAL USE: you need to change the username (postgres) and password of your psql
+		// Docker Compose test setup: db service at localhost:5433
 		os.Setenv("DATABASE_URL",
-			"postgres://postgres:password@localhost:5432/file_sharing_test?sslmode=disable&options=-csearch_path=test_schema")
+			"postgres://tester:testpass@localhost:5433/fileshare_test?sslmode=disable")
 	}
 	if os.Getenv("SERVER_PORT") == "" {
 		os.Setenv("SERVER_PORT", "9999")
@@ -61,6 +61,10 @@ func setupEnv() {
 
 	if os.Getenv("JWT_SECRET_KEY") == "" {
 		os.Setenv("JWT_SECRET_KEY", "test_secret_key")
+	}
+
+	if os.Getenv("REDIS_URL") == "" {
+		os.Setenv("REDIS_URL", "redis://localhost:6380/0")
 	}
 }
 

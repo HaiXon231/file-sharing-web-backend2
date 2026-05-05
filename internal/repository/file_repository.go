@@ -55,26 +55,27 @@ func (r *fileRepository) CreateFile(ctx context.Context, file *domain.File) (*do
 
 	query := `
 		INSERT INTO files (
-			id, user_id, name, type, size, password,
+			id, user_id, name, storage_name, type, size, password,
 			available_from, available_to, enable_totp,
 			share_token, created_at, is_public
 		) VALUES (
-			$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12
+			$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13
 		) RETURNING id, created_at
 	`
 	err := r.db.QueryRowContext(ctx, query,
 		file.Id,
 		userID,             // $2: user_id (UUID hoặc NULL)
 		file.FileName,      // $3: name
-		file.MimeType,      // $4: type
-		file.FileSize,      // $5: size
-		passwordHash,       // $6: password (TEXT hoặc NULL)
-		file.AvailableFrom, // $7: available_from
-		file.AvailableTo,   // $8: available_to
-		file.EnableTOTP,    // $9: enable_totp
-		file.ShareToken,    // $10: share_token
-		file.CreatedAt,     // $11: created_at,
-		file.IsPublic,      // $12: is_public,
+		file.StorageName,   // $4: storage_name
+		file.MimeType,      // $5: type
+		file.FileSize,      // $6: size
+		passwordHash,       // $7: password (TEXT hoặc NULL)
+		file.AvailableFrom, // $8: available_from
+		file.AvailableTo,   // $9: available_to
+		file.EnableTOTP,    // $10: enable_totp
+		file.ShareToken,    // $11: share_token
+		file.CreatedAt,     // $12: created_at,
+		file.IsPublic,      // $13: is_public,
 	).Scan(&file.Id, &file.CreatedAt)
 
 	if err != nil {
@@ -91,7 +92,7 @@ func (r *fileRepository) CreateFile(ctx context.Context, file *domain.File) (*do
 func (r *fileRepository) GetFileByID(ctx context.Context, id string) (*domain.File, *utils.ReturnStatus) {
 	query := `
 		SELECT
-			id, user_id, name, type, size, share_token,
+			id, user_id, name, storage_name, type, size, share_token,
 			password, available_from, available_to, enable_totp, created_at, is_public
 		FROM files
 		WHERE id = $1
@@ -108,6 +109,7 @@ func (r *fileRepository) GetFileByID(ctx context.Context, id string) (*domain.Fi
 		&file.Id,
 		&ownerID,
 		&file.FileName,
+		&file.StorageName,
 		&file.MimeType,
 		&file.FileSize,
 		&file.ShareToken,
@@ -146,7 +148,7 @@ func (r *fileRepository) GetFileByID(ctx context.Context, id string) (*domain.Fi
 func (r *fileRepository) GetFileByToken(ctx context.Context, token string) (*domain.File, *utils.ReturnStatus) {
 	query := `
 		SELECT
-			id, user_id, name, type, size, share_token,
+			id, user_id, name, storage_name, type, size, share_token,
 			password, available_from, available_to, enable_totp,
 			created_at, is_public
 		FROM files
@@ -163,6 +165,7 @@ func (r *fileRepository) GetFileByToken(ctx context.Context, token string) (*dom
 		&file.Id,
 		&ownerID,
 		&file.FileName,
+		&file.StorageName,
 		&file.MimeType,
 		&file.FileSize,
 		&file.ShareToken,

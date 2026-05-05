@@ -6,3 +6,9 @@ cmd/server/.env
 /actions-runner
 .env.prod
 *.bat
+
+.agent
+.codex
+.gemini
+.github
+.planning

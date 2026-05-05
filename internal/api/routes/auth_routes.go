@@ -32,9 +32,4 @@ func (ur *AuthRoutes) Register(r *gin.RouterGroup) {
 		// protected.POST("/totp/disable", ur.handler.DisableTOTP)
 		protected.POST("/logout", ur.handler.Logout)
 	}
-	// user := r.Group("/user")
-	// user.Use(middleware.AuthMiddleware())
-	// {
-	// 	user.GET("", ur.handler.GetUserData)
-	// }
 }

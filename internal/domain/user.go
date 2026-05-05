@@ -1,5 +1,7 @@
 package domain
 
+import "time"
+
 type User struct {
 	Id         string `json:"id"`
 	Username   string `json:"username" `
@@ -25,6 +27,7 @@ type UserResponse struct {
 }
 
 type UsersLoginSession struct {
-	Id			string `json:"id"`
-	Cid			string `json:"cid"`
+	Id        string    `json:"id"`
+	Cid       string    `json:"cid"`
+	CreatedAt time.Time `json:"createdAt"`
 }
