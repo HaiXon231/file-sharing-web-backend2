@@ -67,7 +67,7 @@ func setupEnv() {
 	}
 
 	if os.Getenv("JWT_SECRET_KEY") == "" {
-		os.Setenv("JWT_SECRET_KEY", "test_secret_key")
+		os.Setenv("JWT_SECRET_KEY", "test_secret_key_that_is_32_chars_long")
 	}
 
 	if os.Getenv("REDIS_URL") == "" {

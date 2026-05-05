@@ -44,7 +44,7 @@ docker compose -f docker-compose.test.yml down -v
 Tự động thiết lập khi chạy tests (từ `test/setup_test.go`):
 - `DATABASE_URL`: `postgres://tester:testpass@localhost:5433/fileshare_test?sslmode=disable`
 - `REDIS_URL`: `redis://localhost:6380/0`
-- `JWT_SECRET_KEY`: `test_secret_key`
+- `JWT_SECRET_KEY`: `test_secret_key_that_is_32_chars_long`
 - `SERVER_PORT`: `9999`
 
 ## Các bài test chính

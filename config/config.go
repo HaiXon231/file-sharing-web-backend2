@@ -20,10 +20,11 @@ type CORSConfig struct {
 }
 
 type Config struct {
-	ServerAddress string
-	DatabaseURL   string
-	Policy        *SystemPolicy
-	CORS          CORSConfig
+	ServerAddress  string
+	DatabaseURL    string
+	JWTSecretKey   string
+	Policy         *SystemPolicy
+	CORS           CORSConfig
 }
 
 func NewConfig() *Config {
@@ -32,10 +33,16 @@ func NewConfig() *Config {
 		panic("DATABASE_URL is required")
 	}
 
+	jwtSecret := utils.GetEnv("JWT_SECRET_KEY", "")
+	if jwtSecret == "" {
+		panic("JWT_SECRET_KEY environment variable is required but not set")
+	}
+
 	return &Config{
-		ServerAddress: fmt.Sprintf(":%s", utils.GetEnv("SERVER_PORT", "8080")),
-		DatabaseURL:   dbURL,
-		CORS:          loadCORSConfig(),
+		ServerAddress:  fmt.Sprintf(":%s", utils.GetEnv("SERVER_PORT", "8080")),
+		DatabaseURL:    dbURL,
+		JWTSecretKey:   jwtSecret,
+		CORS:           loadCORSConfig(),
 		Policy: &SystemPolicy{
 			MaxFileSizeMB:            50,
 			MinValidityHours:         1,

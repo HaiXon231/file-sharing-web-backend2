@@ -21,20 +21,20 @@ func TestFileUploadWithStorageName(t *testing.T) {
 	userRepo := repository.NewSQLUserRepository(TestDB)
 
 	// Create test user
-	status := userRepo.FindById("test-user-id", &domain.User{})
+	status := userRepo.FindById("11111111-1111-1111-1111-111111111111", &domain.User{})
 	if status != nil {
 		// Create user if doesn't exist
 		_, _ = TestDB.Exec(`
 			INSERT INTO users (id, username, password, email, role)
 			VALUES ($1, 'testuser', 'hashedpwd', 'test@example.com', 'user')
 			ON CONFLICT (id) DO NOTHING
-		`, "test-user-id")
+		`, "11111111-1111-1111-1111-111111111111")
 	}
 
 	// Create test file
 	testFile := &domain.File{
-		Id:            "test-file-123",
-		OwnerId:       stringPtr("test-user-id"),
+		Id:            "11111111-1111-1111-1111-111111111112",
+		OwnerId:       stringPtr("11111111-1111-1111-1111-111111111111"),
 		FileName:      "test.txt",
 		StorageName:   "storage-uuid-abc123",
 		FileSize:      1024,
@@ -68,13 +68,13 @@ func TestFileDownloadUsesStorageName(t *testing.T) {
 		INSERT INTO users (id, username, password, email, role)
 		VALUES ($1, 'downloader', 'hashedpwd', 'down@example.com', 'user')
 		ON CONFLICT (id) DO NOTHING
-	`, "down-user-id")
+	`, "22222222-2222-2222-2222-222222222221")
 
 	// Create file with storage name
 	storageName := "file-storage-456"
 	testFile := &domain.File{
-		Id:            "download-file-456",
-		OwnerId:       stringPtr("down-user-id"),
+		Id:            "22222222-2222-2222-2222-222222222222",
+		OwnerId:       stringPtr("22222222-2222-2222-2222-222222222221"),
 		FileName:      "document.pdf",
 		StorageName:   storageName,
 		FileSize:      2048,
@@ -110,14 +110,14 @@ func TestFileByTokenIncludesStorageName(t *testing.T) {
 		INSERT INTO users (id, username, password, email, role)
 		VALUES ($1, 'token-user', 'hashedpwd', 'token@example.com', 'user')
 		ON CONFLICT (id) DO NOTHING
-	`, "token-user-id")
+	`, "33333333-3333-3333-3333-333333333331")
 
 	// Create file
 	shareToken := "share-token-token-123"
 	storageName := "file-storage-token"
 	testFile := &domain.File{
-		Id:            "token-file-789",
-		OwnerId:       stringPtr("token-user-id"),
+		Id:            "33333333-3333-3333-3333-333333333332",
+		OwnerId:       stringPtr("33333333-3333-3333-3333-333333333331"),
 		FileName:      "shared.doc",
 		StorageName:   storageName,
 		FileSize:      3072,
