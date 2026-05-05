@@ -20,7 +20,7 @@ func NewAuthRepository(db *sql.DB) AuthRepository {
 func (ur *authRepository) Create(user *domain.User) (*domain.User, *utils.ReturnStatus) {
 	row := ur.db.QueryRow("INSERT INTO users (id, username, password, email, role, enableTOTP, secretTOTP) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id", user.Id, user.Username, user.Password, user.Email, user.Role, user.EnableTOTP, user.SecretTOTP)
 	err := row.Scan(&user.Id)
-	fmt.Println("Created user with ID:", user.Id)
+
 	if err != nil {
 		return nil, utils.ResponseMsg(utils.ErrCodeDatabaseError, fmt.Sprintf("failed to create user: %v", err))
 	}

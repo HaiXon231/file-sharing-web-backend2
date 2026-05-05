@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"log"
 	"mime/multipart"
 	"slices"
 
@@ -234,7 +233,6 @@ func (s *fileService) DeleteFile(ctx context.Context, fileID string, userID stri
 	}
 
 	if err := s.fileRepo.DeleteFile(ctx, fileID); err.IsErr() {
-		log.Println("Can't find file in database")
 		return err
 	}
 
@@ -382,7 +380,6 @@ func (s *fileService) GetFileDownloadHistory(ctx context.Context, fileID string,
 
 	isOwner := file.OwnerId != nil && *file.OwnerId == userID
 	if !isAdmin && !isOwner {
-		log.Println("Not the owner")
 		return nil, utils.Response(utils.ErrCodeHistoryForbidden)
 	}
 	history, err := s.fileRepo.GetFileDownloadHistory(ctx, fileID)

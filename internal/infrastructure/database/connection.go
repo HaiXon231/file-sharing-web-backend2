@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-	"log"
 	"time"
 
 	_ "github.com/lib/pq"
@@ -28,8 +27,6 @@ func InitDB(dsn string) (*sql.DB, error) {
 		DB.Close()
 		return nil, fmt.Errorf("DB ping error: %w", err)
 	}
-
-	log.Println("Connected")
 
 	return DB, nil
 }

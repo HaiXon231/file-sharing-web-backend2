@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"log"
 	"time"
 
 	"github.com/dath-251-thuanle/file-sharing-web-backend2/config"
@@ -133,18 +132,14 @@ func (s *adminService) CleanupExpiredFiles(ctx context.Context) (int, *utils.Ret
 
 	// Duyệt qua tất cả các file
 	for _, file := range files {
-		// 1. Kiểm tra ngày hết hạn
+		// Check if file is expired
 		if file.AvailableTo.Before(now) {
 
 			if err := s.storage.DeleteFile(file.Id); err.IsErr() {
-				// Log lỗi nhưng tiếp tục sang file tiếp theo
-				log.Printf("Cleanup Error: Failed to delete physical file %s: %v, ignoring...", file.Id, err)
 				continue
 			}
 
 			if err := s.fileRepo.DeleteFile(ctx, file.Id); err.IsErr() {
-				// Log lỗi nhưng tiếp tục
-				log.Printf("Cleanup Error: Failed to delete metadata for file %s: %v", file.Id, err)
 				continue
 			}
 

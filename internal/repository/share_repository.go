@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-	"log"
 	"strings"
 
 	"github.com/dath-251-thuanle/file-sharing-web-backend2/internal/domain"
@@ -38,7 +37,6 @@ func (r *sharedRepository) ShareFileWithUsers(ctx context.Context, fileID string
 
 	userIDsRaw, err := r.db.QueryContext(ctx, userIDQuery)
 	if err != nil {
-		log.Println("Email retrieval failure")
 		return utils.ResponseMsg(utils.ErrCodeDatabaseError, err.Error())
 	}
 
@@ -46,7 +44,6 @@ func (r *sharedRepository) ShareFileWithUsers(ctx context.Context, fileID string
 	for userIDsRaw.Next() {
 		var userid_tmp string
 		if err := userIDsRaw.Scan(&userid_tmp); err != nil {
-			log.Println("Email scan failure")
 			return utils.ResponseMsg(utils.ErrCodeDatabaseError, err.Error())
 		}
 
@@ -64,7 +61,6 @@ func (r *sharedRepository) ShareFileWithUsers(ctx context.Context, fileID string
 	`, strings.Join(queryValues, ", "))
 
 	if _, err := r.db.ExecContext(ctx, query); err != nil {
-		log.Println("INSERT failure")
 		return utils.ResponseMsg(utils.ErrCodeDatabaseError, err.Error())
 	}
 
@@ -85,7 +81,6 @@ func (r *sharedRepository) GetUsersSharedWith(ctx context.Context, fileID string
 
 	rows, err := r.db.QueryContext(ctx, query, fileID)
 	if err != nil {
-		log.Println(err)
 		return nil, utils.ResponseMsg(utils.ErrCodeDatabaseError, err.Error())
 	}
 
@@ -93,7 +88,6 @@ func (r *sharedRepository) GetUsersSharedWith(ctx context.Context, fileID string
 		var userid_tmp string
 
 		if err := rows.Scan(&userid_tmp); err != nil {
-			log.Println(err)
 			return nil, utils.ResponseMsg(utils.ErrCodeDatabaseError, err.Error())
 		}
 

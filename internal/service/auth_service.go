@@ -59,7 +59,6 @@ func (as *authService) Login(email, password string) (*domain.User, string, *uti
 	user := &domain.User{}
 	err := as.userRepo.FindByEmail(email, user)
 	if err != nil {
-		fmt.Println("Login failed: User not found")
 		return nil, "", utils.Response(utils.ErrCodeLoginInvalid)
 	}
 
@@ -82,7 +81,6 @@ func (as *authService) Login(email, password string) (*domain.User, string, *uti
 	accessToken, gen_err := as.tokenService.GenerateAccessToken(*user)
 
 	if gen_err != nil {
-		fmt.Println("*utils.ReturnStatus generating access token:", err)
 		return nil, "", utils.ResponseMsg(utils.ErrCodeInternal, fmt.Sprintf("Failed to generate access token: %s", gen_err.Error()))
 	}
 

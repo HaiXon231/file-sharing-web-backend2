@@ -1,10 +1,8 @@
 package storage
 
 import (
-	// Import errors
 	"fmt"
 	"io"
-	"log"
 	"mime/multipart"
 	"os"
 	"path/filepath"
@@ -82,8 +80,7 @@ func (s *LocalStorage) DeleteFile(fileID string) *utils.ReturnStatus {
 	}
 
 	// >>>>>> DÒNG DEBUG QUAN TRỌNG <<<<<<
-	// Dùng log package nếu bạn có, hoặc tạm dùng fmt.Println
-	log.Printf("[DEBUG DELETE] Attempting to delete file:\n- FileID (DB): %s\n- UploadDir: %s\n- Full Path: %s", fileID, s.UploadDir, path)
+
 	// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 
 	err := os.Remove(path)

@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"log"
 	"strings"
 	"time"
 
@@ -441,7 +440,6 @@ func (r *fileRepository) RegisterDownload(ctx context.Context, fileID string, us
 func (r *fileRepository) GetFileDownloadHistory(ctx context.Context, fileID string) (*domain.FileDownloadHistory, *utils.ReturnStatus) {
 	file, err := r.GetFileByID(ctx, fileID)
 	if err != nil {
-		log.Println("File retrieval failure")
 		return nil, err
 	}
 
@@ -451,7 +449,6 @@ func (r *fileRepository) GetFileDownloadHistory(ctx context.Context, fileID stri
 
 	rows, derr := r.db.QueryContext(ctx, `SELECT download_id, user_id, time FROM download WHERE file_id = $1`, file.Id)
 	if derr != nil {
-		log.Println("Download retrieval failure")
 		return nil, utils.ResponseMsg(utils.ErrCodeDatabaseError, derr.Error())
 	}
 
@@ -460,7 +457,6 @@ func (r *fileRepository) GetFileDownloadHistory(ctx context.Context, fileID stri
 		var d_id string
 		var u_id *string
 		if err := rows.Scan(&d_id, &u_id, &time); err != nil {
-			log.Println("Row scan failure")
 			return nil, utils.ResponseMsg(utils.ErrCodeDatabaseError, err.Error())
 		}
 
@@ -513,7 +509,6 @@ func (r *fileRepository) GetFileStats(ctx context.Context, fileID string) (*doma
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, utils.Response(utils.ErrCodeFileNotFound)
 		}
-		fmt.Println("DB Error:", err)
 		return nil, utils.ResponseMsg(utils.ErrCodeDatabaseError, err.Error())
 	}
 

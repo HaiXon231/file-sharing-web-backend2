@@ -19,5 +19,4 @@ func RunMigrations(dsn string) {
 		log.Fatal("migration failed:", err)
 	}
 
-	log.Println("database migration completed")
 }
