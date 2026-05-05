@@ -2,6 +2,7 @@ package test
 
 import (
 	"database/sql"
+	"io"
 	"log"
 	"os"
 	"path/filepath"
@@ -10,6 +11,7 @@ import (
 	"github.com/dath-251-thuanle/file-sharing-web-backend2/config"
 	"github.com/dath-251-thuanle/file-sharing-web-backend2/internal/app"
 
+	"github.com/gin-gonic/gin"
 	"github.com/golang-migrate/migrate/v4"
 	"github.com/golang-migrate/migrate/v4/database/postgres"
 	_ "github.com/golang-migrate/migrate/v4/source/file"
@@ -21,6 +23,11 @@ var TestDB *sql.DB
 
 func TestMain(m *testing.M) {
 	setupEnv()
+
+	// Suppress Gin debug logs and HTTP request logs during tests
+	gin.SetMode(gin.ReleaseMode)
+	gin.DefaultWriter = io.Discard
+	gin.DefaultErrorWriter = io.Discard
 
 	dbURL := os.Getenv("DATABASE_URL")
 
