@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"time"
@@ -74,4 +75,13 @@ func (r *authRepository) GetSecret(userID string) (string, *utils.ReturnStatus) 
 func (r *authRepository) EnableTOTP(userID string) *utils.ReturnStatus {
 	_, err := r.db.Exec(`UPDATE users SET "enabletotp" = TRUE WHERE id = $1`, userID)
 	return utils.ErrIfExists(utils.ErrCodeDatabaseError, err)
+}
+
+func (r *authRepository) PurgeExpiredBlacklist(ctx context.Context) (int, *utils.ReturnStatus) {
+	var count int
+	err := r.db.QueryRowContext(ctx, "SELECT cleanup_expired_blacklist()").Scan(&count)
+	if err != nil {
+		return 0, utils.ErrIfExists(utils.ErrCodeDatabaseError, err)
+	}
+	return count, nil
 }

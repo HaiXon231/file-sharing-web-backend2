@@ -152,3 +152,7 @@ func (s *adminService) CleanupExpiredFiles(ctx context.Context) (int, *utils.Ret
 
 	return deletedCount, nil
 }
+
+func (s *adminService) PurgeExpiredBlacklist(ctx context.Context) (int, *utils.ReturnStatus) {
+	return s.authRepo.PurgeExpiredBlacklist(ctx)
+}

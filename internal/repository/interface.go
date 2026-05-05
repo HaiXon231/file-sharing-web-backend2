@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"context"
 	"time"
 
 	"github.com/dath-251-thuanle/file-sharing-web-backend2/internal/domain"
@@ -22,4 +23,5 @@ type AuthRepository interface {
 	SaveSecret(userID string, secret string) *utils.ReturnStatus
 	GetSecret(userID string) (string, *utils.ReturnStatus)
 	EnableTOTP(userID string) *utils.ReturnStatus
+	PurgeExpiredBlacklist(ctx context.Context) (int, *utils.ReturnStatus)
 }

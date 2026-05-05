@@ -11,6 +11,8 @@ import (
 	"github.com/dath-251-thuanle/file-sharing-web-backend2/internal/infrastructure/jwt"
 	"github.com/dath-251-thuanle/file-sharing-web-backend2/internal/infrastructure/storage"
 	"github.com/dath-251-thuanle/file-sharing-web-backend2/internal/repository"
+	"github.com/dath-251-thuanle/file-sharing-web-backend2/internal/service"
+	"github.com/dath-251-thuanle/file-sharing-web-backend2/pkg/worker"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
@@ -24,6 +26,7 @@ type Application struct {
 	router  *gin.Engine
 	modules []Module
 	db      *sql.DB
+	worker  *worker.CleanupWorker
 }
 
 type ModuleContext struct {
@@ -79,23 +82,29 @@ func NewApplication(cfg *config.Config) *Application {
 	// Cần đảm bảo đường dẫn này đúng với CWD: "cmd/server/uploads"
 	storageService := storage.NewLocalStorage("uploads")
 
+	// Admin Module: needs fileRepo, authRepo, and storageService
+	adminService := service.NewAdminService(cfg, fileRepo, authRepo, storageService)
+	
+	// Create modules
 	modules := []Module{
 		NewUserModule(ctx),
 		NewAuthModule(ctx, tokenService),
-
-		// Admin Module: needs fileRepo, authRepo, and storageService
 		NewAdminModule(cfg, fileRepo, authRepo, storageService),
-
 		NewFileModule(cfg, fileRepo, sharedRepo, userRepo, storageService),
 	}
 
+
 	routes.RegisterRoutes(r, tokenService, authRepo, getModuleRoutes(modules)...)
+
+	cleanupWorker := worker.NewCleanupWorker(adminService, 1*time.Hour)
+	cleanupWorker.Start()
 
 	return &Application{
 		config:  cfg,
 		router:  r,
 		modules: modules,
 		db:      db,
+		worker:  cleanupWorker,
 	}
 }
 
