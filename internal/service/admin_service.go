@@ -12,15 +12,17 @@ import (
 )
 
 type adminService struct {
-	cfg      *config.Config            // Lưu tham chiếu đến cấu hình
-	fileRepo repository.FileRepository // <-- THÊM: Để truy vấn file
-	storage  storage.Storage           // <-- THÊM: Để xóa file vật lý
+	cfg      *config.Config
+	fileRepo repository.FileRepository
+	authRepo repository.AuthRepository
+	storage  storage.Storage
 }
 
-func NewAdminService(cfg *config.Config, fr repository.FileRepository, s storage.Storage) AdminService {
+func NewAdminService(cfg *config.Config, fr repository.FileRepository, ar repository.AuthRepository, s storage.Storage) AdminService {
 	return &adminService{
 		cfg:      cfg,
 		fileRepo: fr,
+		authRepo: ar,
 		storage:  s,
 	}
 }
@@ -121,7 +123,6 @@ func (s *adminService) UpdateSystemPolicy(ctx context.Context, updates map[strin
 }
 
 func (s *adminService) CleanupExpiredFiles(ctx context.Context) (int, *utils.ReturnStatus) {
-	// Giả định FileRepository có hàm FindAll để lấy TẤT CẢ files
 	files, err := s.fileRepo.FindAll(ctx)
 	if err.IsErr() {
 		return 0, err
@@ -130,12 +131,14 @@ func (s *adminService) CleanupExpiredFiles(ctx context.Context) (int, *utils.Ret
 	now := time.Now().UTC()
 	deletedCount := 0
 
-	// Duyệt qua tất cả các file
 	for _, file := range files {
-		// Check if file is expired
 		if file.AvailableTo.Before(now) {
-
-			if err := s.storage.DeleteFile(file.Id); err.IsErr() {
+			// Use StorageName to locate physical file
+			storageName := file.StorageName
+			if storageName == "" {
+				storageName = file.Id // fallback for legacy records
+			}
+			if err := s.storage.DeleteFile(storageName); err.IsErr() {
 				continue
 			}
 

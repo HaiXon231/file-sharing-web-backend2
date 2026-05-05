@@ -18,7 +18,10 @@ func NewSQLUserRepository(DB *sql.DB) UserRepository {
 }
 
 func (ur *SQLUserRepository) FindById(id string, user *domain.User) *utils.ReturnStatus {
-	row := ur.db.QueryRow("SELECT * FROM users WHERE id = $1", id)
+	row := ur.db.QueryRow(
+		"SELECT id, username, password, email, role, enabletotp, secrettotp FROM users WHERE id = $1",
+		id,
+	)
 	err := row.Scan(&user.Id, &user.Username, &user.Password, &user.Email, &user.Role, &user.EnableTOTP, &user.SecretTOTP)
 
 	if err != nil {
@@ -29,7 +32,10 @@ func (ur *SQLUserRepository) FindById(id string, user *domain.User) *utils.Retur
 }
 
 func (ur *SQLUserRepository) FindByEmail(email string, user *domain.User) *utils.ReturnStatus {
-	row := ur.db.QueryRow("SELECT * FROM users WHERE email = $1", email)
+	row := ur.db.QueryRow(
+		"SELECT id, username, password, email, role, enabletotp, secrettotp FROM users WHERE email = $1",
+		email,
+	)
 	err := row.Scan(&user.Id, &user.Username, &user.Password, &user.Email, &user.Role, &user.EnableTOTP, &user.SecretTOTP)
 	if err != nil {
 		return utils.ErrIfExists(utils.ErrCodeInternal, err)

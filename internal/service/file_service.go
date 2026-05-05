@@ -355,7 +355,7 @@ func (s *fileService) DownloadFile(ctx context.Context, token string, userID str
 		}
 	}
 
-	fileReader, err := s.storage.GetFile(fileInfo.Id)
+	fileReader, err := s.storage.GetFile(fileInfo.StorageName)
 	if err.IsErr() {
 		return nil, nil, err
 	}

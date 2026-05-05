@@ -83,8 +83,8 @@ func NewApplication(cfg *config.Config) *Application {
 		NewUserModule(ctx),
 		NewAuthModule(ctx, tokenService),
 
-		// CẬP NHẬT: Thêm fileRepo và storageService cho Admin Module
-		NewAdminModule(cfg, fileRepo, storageService),
+		// Admin Module: needs fileRepo, authRepo, and storageService
+		NewAdminModule(cfg, fileRepo, authRepo, storageService),
 
 		NewFileModule(cfg, fileRepo, sharedRepo, userRepo, storageService),
 	}

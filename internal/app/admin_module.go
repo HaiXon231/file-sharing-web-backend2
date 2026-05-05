@@ -14,15 +14,15 @@ type adminModule struct {
 	routes routes.Route
 }
 
-// Cần thêm các tham số FileRepo và Storage để hỗ trợ Cleanup
+// NewAdminModule wires up admin service with required repositories
 func NewAdminModule(
 	cfg *config.Config,
-	fileRepo repository.FileRepository, // <-- THÊM
-	storageService storage.Storage, // <-- THÊM
+	fileRepo repository.FileRepository,
+	authRepo repository.AuthRepository,
+	storageService storage.Storage,
 ) Module {
 
-	// Policy tĩnh: không cần Repository
-	adminService := service.NewAdminService(cfg, fileRepo, storageService) // <-- CẬP NHẬT
+	adminService := service.NewAdminService(cfg, fileRepo, authRepo, storageService)
 	adminHandler := handlers.NewAdminHandler(adminService)
 	adminRoutes := routes.NewAdminRoutes(adminHandler)
 
