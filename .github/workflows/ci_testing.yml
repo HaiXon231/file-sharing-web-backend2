@@ -7,28 +7,85 @@ on:
     branches: [main]
 
 jobs:
-  run-ci-testing:
-    runs-on: self-hosted
-
-    env:
-      DATABASE_URL: postgres://postgres:566493@localhost:5432/file_sharing_test?sslmode=disable&options=-csearch_path=test_schema
+  build-and-lint:
+    name: Build & Lint
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check Go
-        run: go version
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
 
-      - name: Decrypt .env
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Build
+        run: go build ./...
+
+      - name: Lint (gofmt)
         run: |
-          echo "Decrypting..."
-          sops --decrypt --input-type dotenv --output-type dotenv --output .env dev.enc
+          UNFORMATTED=$(gofmt -l .)
+          if [ -n "$UNFORMATTED" ]; then
+            echo "The following files are not gofmt-formatted:"
+            echo "$UNFORMATTED"
+            exit 1
+          fi
+
+  integration-tests:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    needs: build-and-lint
+
+    services:
+      postgres:
+        image: postgres:15
         env:
-          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+          POSTGRES_USER: tester
+          POSTGRES_PASSWORD: testpass
+          POSTGRES_DB: fileshare_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
-      - name: Run unit test
-        run: |
-          echo "There is some unit tests."
-          go test -v ./pkg/validation/... ./internal/service/...
+      redis:
+        image: redis:7
+        ports:
+          - 6380:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgres://tester:testpass@localhost:5433/fileshare_test?sslmode=disable' }}
+      REDIS_URL: redis://localhost:6380/0
+      JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
+      SERVER_PORT: 9999
 
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Run integration tests
+        run: go test ./test -v -cover -coverprofile=coverage.out
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage.out
