@@ -168,6 +168,11 @@ func (m *MockAuthRepo) EnableTOTP(u string) *utils.ReturnStatus {
 	return nil
 }
 
+func (m *MockAuthRepo) PurgeExpiredBlacklist(ctx context.Context) (int, *utils.ReturnStatus) {
+	args := m.Called(ctx)
+	return args.Int(0), nil
+}
+
 func TestAuthService_Login(t *testing.T) {
 	mockUserRepo := new(MockUserRepo)
 	mockTokenSvc := new(MockTokenService)
